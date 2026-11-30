@@ -347,6 +347,7 @@ body{font-family:var(--font-sans);font-size:14px;color:var(--text-primary);displ
 .cam-fullscreen video{flex:1;width:100%;height:100%;object-fit:cover}
 .cam-fullscreen-bar{position:absolute;bottom:0;left:0;right:0;padding:20px 24px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(transparent,rgba(0,0,0,0.7))}
 .cam-fullscreen-snap{width:68px;height:68px;border-radius:50%;background:#fff;border:4px solid rgba(255,255,255,0.5);cursor:pointer;flex-shrink:0}
+.cam-snap-hi{position:absolute;right:20px;bottom:150px;width:76px;height:76px;box-shadow:0 2px 10px rgba(0,0,0,0.5)}
 .cam-fullscreen-close{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,0.2);border:none;color:#fff;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .cam-fullscreen-label{color:#fff;font-size:13px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,0.8)}
 .cam-corner{position:absolute;width:18px;height:18px;border-color:#6ee87a;border-style:solid;opacity:0.7;pointer-events:none}
@@ -612,7 +613,7 @@ body{font-family:var(--font-sans);font-size:14px;color:var(--text-primary);displ
       </div>
       <div class="logo-text">
         <div class="name">ArboRisk</div>
-        <div class="ver" id="app-ver">v58 · rilievi VTA</div>
+        <div class="ver" id="app-ver">v59 · rilievi VTA</div>
       </div>
     </div>
     <div class="topbar-right">
@@ -1699,6 +1700,12 @@ function renderMisure(){
       <span>${cl.captured.dbh_r!==undefined?'Bordo dx: '+fa(cl.captured.dbh_r):'Cattura — Bordo destro'}</span>
     </button>
     ${clDistBtn('distDBH')}
+    <div class="step-hint" style="margin-top:12px"><b>Taratura con calibro (metodo B).</b> Dopo una misura a sensori, scrivi il valore letto con il calibro forestale e premi "Aggiungi coppia". Con 3–5 alberi di diametro diverso l'app calcola un fattore che corregge gli errori sistematici (es. altezza del tablet, svasatura della base).</div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <input type="number" class="dist-in" id="cal-in" placeholder="calibro, cm" min="1" max="500" step="0.1" style="width:120px">
+      <button class="btn-sm green" onclick="addDbhCal()">Aggiungi coppia</button>
+    </div>
+    <div id="cal-info" style="font-size:11px;margin-top:6px;line-height:1.5">${dbhCalInfo()}</div>
   </div>
 
   <!-- ── DISTANZE ── -->
@@ -1710,8 +1717,15 @@ function renderMisure(){
     <div class="dist-row" style="margin-bottom:8px">
       <label>Altezza telefono dal suolo</label>
       <input type="number" class="dist-in" id="phone-h-in" value="${(cl.phoneH||1.3)}" min="0.5" max="2.5" step="0.05"
-        oninput="G.clino.phoneH=parseFloat(this.value)||1.3">
+        oninput="setPhoneH(this.value)">
       <span style="font-size:13px;color:var(--text-muted);font-weight:500">m</span>
+    </div>
+    <div style="margin:-2px 0 12px;padding:8px 10px;background:var(--surface-2);border:0.5px solid var(--border);border-radius:var(--r-sm);font-size:11px;color:var(--text-muted);line-height:1.5">
+      <b>Calibra l'altezza del tablet</b> (consigliato: tutte le distanze misurate con 📐 dipendono da questo valore). Segna sul terreno un punto a distanza nota dalla <b>base di un tronco</b> (misurala con un metro), tieni il tablet sopra il punto come quando misuri, punta la base del tronco e cattura.
+      <div style="display:flex;align-items:center;gap:8px;margin-top:6px">
+        <input type="number" class="dist-in" id="calh-d" value="${cl.calHDist||3}" min="1" max="20" step="0.05" oninput="G.clino.calHDist=parseFloat(this.value)||3" style="width:80px"> <span>m</span>
+        <button class="btn-sm green" onclick="calibrateH()">📏 Calibra</button>
+      </div>
     </div>
 
     <div style="margin-bottom:10px">
@@ -1932,7 +1946,10 @@ function updateOverlayInfo(){
   if(!ov||!el) return;
   const c=G.clino, r=readClino(), t=ov._pendingTarget;
   let html='';
-  if(ov._distTarget){
+  if(ov._distTarget==='calh'){
+    const D=c.calHDist||3;
+    html = r.el<-3 ? 'altezza tablet = <b>'+(D*Math.tan(clRad(Math.abs(r.el)))).toFixed(2)+' m</b> &nbsp;(distanza nota '+D+' m)' : 'Inclina verso il basso: inquadra la <b>base del tronco</b>';
+  } else if(ov._distTarget){
     const h0=c.phoneH||1.3;
     if(r.el<-3){
       const d=calcDist(h0,r.el), e=errDist(h0,r.el);
@@ -1987,16 +2004,14 @@ async function startClinoCamera(firstTarget, distTarget){
     <div class="cam-fullscreen-bar">
       <button class="cam-fullscreen-close" onclick="closeClinoFullscreen()">✕</button>
       <div class="cam-fullscreen-label" id="fs-clino-label" style="flex:1;text-align:center;padding:0 16px">${hints[firstTarget]||'Inquadra e cattura'}</div>
-      <button class="cam-fullscreen-snap" onclick="captureFromOverlay()" style="background:#6eff6e"></button>
+      <button class="cam-fullscreen-snap cam-snap-hi" onclick="captureFromOverlay()" style="background:#6eff6e"></button>
     </div>`;
   overlay._pendingTarget = firstTarget;
   overlay._distTarget = (firstTarget==='dist') ? (distTarget||'dist') : null;
   document.body.appendChild(overlay);
   updateOverlayInfo();
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({
-      video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}},audio:false
-    });
+    const stream = await navigator.mediaDevices.getUserMedia(camConstraints(1920,1080));
     G.clino._stream = stream;
     const v = document.getElementById('cam-fs-video');
     if(v){ v.srcObject=stream; v.play(); }
@@ -2028,6 +2043,12 @@ function captureFromOverlay(){
       return;
     }
     const tg=overlay._distTarget;
+    if(tg==='calh'){
+      const D=c.calHDist||3;
+      setPhoneH(D*Math.tan(clRad(Math.abs(r.el))));
+      closeClinoFullscreen(); renderClino();
+      return;
+    }
     const d=parseFloat(calcDist(h0,r.el).toFixed(1));
     c[tg]=d;
     c.distInfo[tg]={angle:parseFloat(r.el.toFixed(1)), d:d, err:errDist(h0,r.el), h0:h0};
@@ -2055,7 +2076,7 @@ function renderClino(){
 
 function resetClino(){
   const c=G.clino;
-  c.captured={}; c.capAz={}; c.distInfo={}; c.capSd={}; c.dbhRuns=[]; c.dbhSrc=null; c.dbhRef=null;
+  c.captured={}; c.capAz={}; c.distInfo={}; c.capSd={}; c.dbhRuns=[]; c.dbhSrc=null; c.dbhRef=null; c.dbhRaw=null;
   c.meas={h:null,dbh:null,cw:null,cd:null};
   c.q={};
   renderClino();
@@ -2160,9 +2181,11 @@ function recalcAll(){
       const n=vals.length, mean=vals.reduce((a,b)=>a+b,0)/n;
       const sd=n>1?Math.sqrt(vals.reduce((a,b)=>a+(b-mean)*(b-mean),0)/(n-1)):0;
       const dMean=ds.reduce((a,b)=>a+b,0)/ds.length;
-      c.meas.dbh=parseFloat(mean.toFixed(1));
-      const e=Math.max(errDiam(dD,dMean)*100/Math.sqrt(n), n>1?sd/Math.sqrt(n):0);
-      c.q.dbh={abs:e,val:c.meas.dbh,delta:dMean,n:n,sd:sd};
+      const k=dbhK();
+      c.dbhRaw=mean;
+      c.meas.dbh=parseFloat((mean*k).toFixed(1));
+      const e=Math.max(errDiam(dD,dMean)*100/Math.sqrt(n), n>1?sd/Math.sqrt(n):0)*k;
+      c.q.dbh={abs:e,val:c.meas.dbh,delta:dMean,n:n,sd:sd*k};
       set('cmv-dbh',c.meas.dbh.toFixed(1)); set('cmv-circ',(c.meas.dbh*Math.PI).toFixed(1));
       set('q-dbh',clQualHTML(e,c.meas.dbh,'cm',1)+dbhNote()+(e/c.meas.dbh>0.2?'<br><span style="color:#b45309">Avvicinati (2–5 m), ripeti la misura o usa la foto con riferimento</span>':''));
     }
@@ -2199,7 +2222,7 @@ function dbhNote(){
     return ' <span style="color:var(--text-muted)">· foto+riferimento'+(r.corr?' (corretto)':' (senza correzione prospettica)')+'</span>';
   }
   const q=c.q&&c.q.dbh;
-  if(c.dbhSrc==='sens' && q && q.n) return ' <span style="color:var(--text-muted)">· sensori n='+q.n+(q.n>1?' · SD ±'+q.sd.toFixed(1)+' cm':'')+'</span>';
+  if(c.dbhSrc==='sens' && q && q.n){ const k=dbhK(); return ' <span style="color:var(--text-muted)">· sensori n='+q.n+(q.n>1?' · SD ±'+q.sd.toFixed(1)+' cm':'')+(k!==1?' · taratura ×'+k.toFixed(2):'')+'</span>'; }
   return '';
 }
 async function startDbhRef(){
@@ -2215,11 +2238,11 @@ async function startDbhRef(){
     <div class="cam-fullscreen-bar">
       <button class="cam-fullscreen-close" onclick="closeDbhRef()">✕</button>
       <div class="cam-fullscreen-label" style="flex:1;text-align:center;padding:0 16px">Inquadra tronco e oggetto, poi scatta</div>
-      <button class="cam-fullscreen-snap" onclick="snapDbhRef()" style="background:#6eff6e"></button>
+      <button class="cam-fullscreen-snap cam-snap-hi" onclick="snapDbhRef()" style="background:#6eff6e"></button>
     </div>`;
   document.body.appendChild(ov);
   try{
-    const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:3840},height:{ideal:2160}},audio:false});
+    const stream=await navigator.mediaDevices.getUserMedia(camConstraints(3840,2160));
     c._refStream=stream;
     const v=document.getElementById('ref-video'); if(v){ v.srcObject=stream; v.play(); }
   }catch(e){
@@ -2356,6 +2379,56 @@ function refConfirm(){
   closeDbhRef();
   renderClino();
 }
+
+/* ═══════════════════════════════════════════════════════════
+   TARATURA: altezza del tablet, fattore diametro (coppie calibro/app), vincoli camera
+   ═══════════════════════════════════════════════════════════ */
+function camConstraints(w,h){
+  const port=window.innerHeight>window.innerWidth;
+  return {video:{facingMode:'environment', width:{ideal:port?h:w}, height:{ideal:port?w:h}}, audio:false};
+}
+(function(){ try{ const v=parseFloat(localStorage.getItem('arborisk-phoneh')); if(v>0.5&&v<2.5) G.clino.phoneH=v; }catch(e){} })();
+function setPhoneH(v){
+  const n=parseFloat(String(v).replace(',','.'));
+  if(!(n>0.5&&n<2.5)) return;
+  const r=Math.round(n*100)/100;
+  G.clino.phoneH=r;
+  try{ localStorage.setItem('arborisk-phoneh',String(r)); }catch(e){}
+  const el=document.getElementById('phone-h-in'); if(el && parseFloat(el.value)!==r) el.value=r;
+}
+async function calibrateH(){
+  const c=G.clino;
+  const D=parseFloat(document.getElementById('calh-d')&&document.getElementById('calh-d').value)||c.calHDist||3;
+  c.calHDist=D;
+  await startClinoCamera('dist','calh');
+  const l=document.getElementById('fs-clino-label');
+  if(l) l.innerHTML='Tablet sul punto a <b>'+D+' m</b> dal tronco: punta la <b>base del tronco</b> e cattura';
+}
+function dbhCalPairs(){ try{ const a=JSON.parse(localStorage.getItem('arborisk-dbhcal')||'[]'); return Array.isArray(a)?a.filter(p=>p&&p[0]>0&&p[1]>0):[]; }catch(e){ return []; } }
+function dbhK(){
+  const p=dbhCalPairs(); if(!p.length) return 1;
+  const k=p.reduce((a,q)=>a+q[0]*q[1],0)/p.reduce((a,q)=>a+q[1]*q[1],0);
+  return (k>0.5&&k<2)?k:1;
+}
+function dbhCalInfo(){
+  const p=dbhCalPairs();
+  if(!p.length) return '<span style="color:var(--text-muted)">Nessuna taratura: il fattore è 1,00.</span>';
+  const k=dbhK(), res=p.map(q=>q[0]/(q[1]*k)-1), sd=Math.sqrt(res.reduce((a,b)=>a+b*b,0)/p.length)*100;
+  return '<b>Fattore ×'+k.toFixed(2)+'</b> da '+p.length+' coppie (scarto residuo ±'+sd.toFixed(0)+'%)'+(p.length<3?' <span style="color:#b45309">· provvisorio, servono almeno 3 coppie</span>':'')
+   +'<br><span style="color:var(--text-muted)">'+p.map(q=>q[1].toFixed(0)+'→'+q[0].toFixed(0)).join(' · ')+'</span> '
+   +'<a href="#" onclick="event.preventDefault();resetDbhCal()">azzera taratura</a>';
+}
+function addDbhCal(){
+  const c=G.clino, inp=document.getElementById('cal-in'), cal=parseFloat(inp&&inp.value);
+  if(!(cal>0)||!(c.dbhRaw>0)||c.dbhSrc!=='sens'){
+    const i=document.getElementById('cal-info'); if(i) i.innerHTML='<span style="color:#b91c1c">Prima fai una misura a sensori, poi scrivi il valore del calibro.</span>';
+    return;
+  }
+  const p=dbhCalPairs(); p.push([cal,c.dbhRaw]);
+  try{ localStorage.setItem('arborisk-dbhcal',JSON.stringify(p.slice(-30))); }catch(e){}
+  recalcAll(); renderClino();
+}
+function resetDbhCal(){ try{ localStorage.removeItem('arborisk-dbhcal'); }catch(e){} recalcAll(); renderClino(); }
 
 function transferToScheda(){
   const m=G.clino.meas;
