@@ -613,7 +613,7 @@ body{font-family:var(--font-sans);font-size:14px;color:var(--text-primary);displ
       </div>
       <div class="logo-text">
         <div class="name">ArboRisk</div>
-        <div class="ver" id="app-ver">v59 · rilievi VTA</div>
+        <div class="ver" id="app-ver">v60 · rilievi VTA</div>
       </div>
     </div>
     <div class="topbar-right">
@@ -4066,6 +4066,13 @@ function renderMappaView(){
         style="width:100%;box-sizing:border-box;padding:10px 12px;font-size:14px;border:1px solid var(--border);border-radius:var(--r-md);background:#fff">
       <div id="map-search-res" style="display:none;position:absolute;left:0;right:0;top:100%;z-index:1000;background:#fff;border:1px solid var(--border);border-radius:var(--r-md);box-shadow:0 6px 18px rgba(0,0,0,.15);max-height:280px;overflow-y:auto;margin-top:2px"></div>
     </div>
+    <div id="map-rot-bar" style="display:none;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
+      <button class="btn-sm" onclick="mapRotateBy(-15)" style="font-size:13px;padding:5px 10px" title="Ruota a sinistra">⟲</button>
+      <button class="btn-sm" id="btn-north" onclick="mapResetNorth()" style="font-size:12px;padding:5px 10px" title="Riporta il nord in alto"><span id="north-needle" style="display:inline-block;transition:transform .15s">🧭</span> <span id="north-deg">N 0°</span></button>
+      <button class="btn-sm" onclick="mapRotateBy(15)" style="font-size:13px;padding:5px 10px" title="Ruota a destra">⟳</button>
+      <button class="btn-sm" id="btn-compass" onclick="toggleMapCompass()" style="font-size:12px;padding:5px 10px" title="La mappa segue la direzione in cui guardi">📡 Bussola</button>
+      <span style="font-size:10px;color:var(--text-muted)">oppure ruota con due dita</span>
+    </div>
     <div id="leaflet-map" style="height:75dvh;min-height:420px;border-radius:var(--r-md);overflow:hidden;border:0.5px solid var(--border);z-index:0"></div>
     <div class="map-legend" style="margin-top:8px">
       ${[['CPC A','#2563EB'],['CPC B','#16A34A'],['CPC C','#CA8A04'],['CPC C/D','#EA580C'],['CPC D','#DC2626']].map(([l,c])=>`<div class="map-legend-item"><div class="map-legend-dot" style="background:${c}"></div>${l}</div>`).join('')}
@@ -4141,13 +4148,15 @@ function initLeafletMap() {
   const centerLat = georef.length ? georef.reduce((s,t)=>s+t.lat,0)/georef.length : 44.08;
   const centerLng = georef.length ? georef.reduce((s,t)=>s+t.lng,0)/georef.length : 10.10;
 
-  leafletMap = L.map('leaflet-map', {
+  const canRotate = !!(L.Map && L.Map.prototype && typeof L.Map.prototype.setBearing === 'function');
+  leafletMap = L.map('leaflet-map', Object.assign({
     center: [centerLat, centerLng],
     zoom: 16,
     maxZoom: 23,
     zoomControl: true,
     attributionControl: true
-  });
+  }, canRotate ? {rotate:true, bearing:0, touchRotate:true, shiftKeyRotate:true, rotateControl:false, compassBearing:false} : {}));
+  mapRotInit(canRotate);
   window.leafletMap = leafletMap; /* esposto per export mappa */
 
   /* Smette di seguire se l'utente sposta manualmente la mappa */
@@ -4514,6 +4523,94 @@ function centerOnTree(lat, lng, id) {
   document.getElementById('leaflet-map')?.scrollIntoView({ behavior:'smooth', block:'center' });
 }
 
+/* ═══════════════════════════════════════════════════════════
+   ROTAZIONE MAPPA (plugin leaflet-rotate) + modalità bussola
+   ═══════════════════════════════════════════════════════════ */
+let _compassOn=false, _compassHandler=null, _compassEvt=null, _compassSm=null, _compassLast=-999;
+function mapRotInit(canRotate){
+  _compassOn=false; _compassHandler=null; _compassSm=null; _compassLast=-999;
+  const bar=document.getElementById('map-rot-bar');
+  if(bar) bar.style.display = canRotate ? 'flex' : 'none';
+  const cb=document.getElementById('btn-compass'); if(cb) cb.classList.remove('active');
+  if(!canRotate || !leafletMap) return;
+  leafletMap.on('rotate', mapRotUpdateUI);
+  /* se l'utente ruota con le dita, la bussola si spegne */
+  leafletMap.on('touchstart', ()=>{});
+  mapRotUpdateUI();
+}
+function mapGetBearing(){ try{ return leafletMap && leafletMap.getBearing ? leafletMap.getBearing() : 0; }catch(e){ return 0; } }
+function mapRotUpdateUI(){
+  const b=((mapGetBearing()%360)+360)%360;
+  const n=document.getElementById('north-needle'), d=document.getElementById('north-deg');
+  /* con bearing b la mappa è ruotata di b gradi in senso orario: il nord appare a b° dall'alto */
+  if(n) n.style.transform='rotate('+b+'deg)';
+  if(d) d.textContent = (b<0.5||b>359.5) ? 'N 0°' : 'N '+Math.round(b)+'°';
+}
+function mapRotateBy(deg){
+  if(!leafletMap||!leafletMap.setBearing) return;
+  if(_compassOn) toggleMapCompass();
+  leafletMap.setBearing(mapGetBearing()+deg);
+}
+function mapResetNorth(){
+  if(!leafletMap||!leafletMap.setBearing) return;
+  if(_compassOn) toggleMapCompass();
+  leafletMap.setBearing(0);
+}
+/* Direzione verso cui "guarda" il dispositivo (gradi dal nord, orario):
+   - tablet/telefono quasi piatto: direzione del lato alto dello SCHERMO (corretta per l'orientamento dello schermo)
+   - tenuto in piedi: direzione della fotocamera posteriore */
+function deviceHeading(alpha,beta,gamma,absHeading){
+  const r=Math.PI/180, a=(alpha||0)*r, b=(beta||0)*r, g=(gamma||0)*r;
+  const ang=((screen.orientation&&screen.orientation.angle)||window.orientation||0)*r;
+  const top={x:-Math.sin(a)*Math.cos(b), y:Math.cos(a)*Math.cos(b)};
+  const xv ={x:Math.cos(g)*Math.cos(a)-Math.sin(g)*Math.sin(b)*Math.sin(a), y:Math.cos(g)*Math.sin(a)+Math.sin(g)*Math.sin(b)*Math.cos(a)};
+  const nz=Math.cos(b)*Math.cos(g);          /* componente verticale della normale allo schermo */
+  let v;
+  if(Math.abs(nz)>0.7){ v={x:Math.cos(ang)*top.x+Math.sin(ang)*xv.x, y:Math.cos(ang)*top.y+Math.sin(ang)*xv.y}; if(nz<0){v={x:-v.x,y:-v.y};} }
+  else { const d=orientToDir(alpha,beta,gamma); v={x:d.x,y:d.y}; }
+  if(Math.hypot(v.x,v.y)<0.05) return null;
+  return (Math.atan2(v.x,v.y)*180/Math.PI+360)%360;
+}
+async function toggleMapCompass(){
+  const btn=document.getElementById('btn-compass');
+  if(_compassOn){
+    _compassOn=false;
+    if(_compassEvt&&_compassHandler) window.removeEventListener(_compassEvt,_compassHandler,true);
+    _compassHandler=null;
+    if(btn) btn.classList.remove('active');
+    return;
+  }
+  if(!leafletMap||!leafletMap.setBearing) return;
+  if(!('DeviceOrientationEvent' in window)){ alert('Questo dispositivo non fornisce la direzione.'); return; }
+  if(typeof DeviceOrientationEvent.requestPermission==='function'){
+    try{ const st=await DeviceOrientationEvent.requestPermission(); if(st!=='granted') return; }catch(e){ return; }
+  }
+  _compassEvt = ('ondeviceorientationabsolute' in window) ? 'deviceorientationabsolute' : 'deviceorientation';
+  _compassSm=null; _compassLast=-999;
+  _compassHandler=function(e){
+    let h=null;
+    if(typeof e.webkitCompassHeading==='number'){        /* iOS: direzione della cima dello schermo */
+      const ang=((screen.orientation&&screen.orientation.angle)||window.orientation||0);
+      h=(e.webkitCompassHeading+ang+360)%360;
+    } else if(e.alpha!==null && e.alpha!==undefined){
+      h=deviceHeading(e.alpha,e.beta,e.gamma);
+    }
+    if(h===null) return;
+    /* filtro passa-basso sul cerchio (seno/coseno) */
+    const r=h*Math.PI/180, k=0.2;
+    if(!_compassSm) _compassSm={x:Math.sin(r),y:Math.cos(r)};
+    else { _compassSm.x+=(Math.sin(r)-_compassSm.x)*k; _compassSm.y+=(Math.cos(r)-_compassSm.y)*k; }
+    const hs=(Math.atan2(_compassSm.x,_compassSm.y)*180/Math.PI+360)%360;
+    const diff=Math.abs(((hs-_compassLast+540)%360)-180);
+    if(diff<1.5) return;
+    _compassLast=hs;
+    if(leafletMap&&leafletMap.setBearing) leafletMap.setBearing((360-hs)%360);   /* bearing = rotazione oraria della mappa */
+  };
+  window.addEventListener(_compassEvt,_compassHandler,true);
+  _compassOn=true;
+  if(btn) btn.classList.add('active');
+}
+
 function ensureLeaflet(callback) {
   if (window.L) { callback(); return; }
   const css = document.createElement('link');
@@ -4522,7 +4619,13 @@ function ensureLeaflet(callback) {
   document.head.appendChild(css);
   const script = document.createElement('script');
   script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-  script.onload = callback;
+  script.onload = () => {
+    /* plugin di rotazione: opzionale */
+    const rs = document.createElement('script');
+    rs.src = 'https://unpkg.com/leaflet-rotate@0.2.8/dist/leaflet-rotate.js';
+    rs.onload = callback; rs.onerror = callback;
+    document.head.appendChild(rs);
+  };
   document.head.appendChild(script);
 }
 
