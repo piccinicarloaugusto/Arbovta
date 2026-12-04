@@ -613,7 +613,7 @@ body{font-family:var(--font-sans);font-size:14px;color:var(--text-primary);displ
       </div>
       <div class="logo-text">
         <div class="name">ArboRisk</div>
-        <div class="ver" id="app-ver">v60 · rilievi VTA</div>
+        <div class="ver" id="app-ver">v61 · rilievi VTA</div>
       </div>
     </div>
     <div class="topbar-right">
@@ -2542,11 +2542,7 @@ function renderScheda(){
       <div class="field"><label>Sito radicazione</label><select onchange="autosaveField('sitoCon',this.value)"><option>Seleziona...</option>${['idoneo','mediocre','scadente','inidoneo'].map(s=>`<option ${f.sitoCon===s?'selected':''}>${s}</option>`).join('')}</select></div>
       <div class="field"><label>Posizione sociale</label><select onchange="autosaveField('posizSoc',this.value)"><option>Seleziona...</option>${['predominante','dominante','codominante','dominato','sottoposto'].map(s=>`<option ${f.posizSoc===s?'selected':''}>${s}</option>`).join('')}</select></div>
       <div class="field"><label>Conflitti</label><select onchange="autosaveField('conflitti',this.value)"><option>Seleziona...</option>${['nessun conflitto','specie arbustive','specie arboree','marciapiede','sede stradale','pavimentazione','cavi aerei','cartellonistica','recinzione','utenze interrate','edifici','semaforo','scavi','lampione','parcheggio','altro'].map(s=>`<option ${f.conflitti===s?'selected':''}>${s}</option>`).join('')}</select></div>
-      <div class="field"><label>Fattore contatto</label>
-        <div class="peric" style="margin-top:4px">
-          ${[['TRASCUR.',1,2,'#DBEAFE','#1D4ED8'],['BASSO',3,4,'#DCFCE7','#15803D'],['MODERATO',5,6,'#FEF9C3','#A16207'],['ELEVATO',7,8,'#FFEDD5','#C2410C'],['ESTREMO',9,10,'#FEE2E2','#B91C1C']].map(([v,n1,n2,bg,col])=>`<button type="button" class="per" data-v1="${n1}" data-v2="${n2}" data-cur="${n1}" style="background:${bg};color:${col};border-color:${col}" onclick="setFC(this)">${v}<span class="per-num" style="font-size:9px;opacity:0.7;margin-left:3px">${n1}</span></button>`).join('')}
-        </div>
-      </div>
+      ${fcGridOrd()}
       <div class="field"><label>Età ontogenetica (1-10)</label><input type="number" min="1" max="10" placeholder="—" value="${f.eta||''}" oninput="G.form.eta=this.value"></div>
     </div>
   </div>
@@ -2574,7 +2570,7 @@ function renderScheda(){
     ms(['cilindrico','azzampato','ovalizzato','asimmetrico','cordonato','a imbuto','collo di bottiglia'],'collForma'),
     ms(['gibbosità','ad anello','a fisarmonica','depressione','incavo','cretti verticali','cretti trasversali','non rilevati'],'collDif') +
     `<div class="field" style="margin-top:7px"><label>Anomalie corteccia</label>${ms(['assenza','degradazione','colorazione anomala','sollevamento','arricciamento','piegatura','taglio','bruciatura','nessuna anomalia'],'collCort')}</div>` +
-    `<div class="field" style="margin-top:7px"><label>Anomalie legno</label>${ms(['legno di reazione','legno di protezione','legno da ferita','carie','legno disfunzionale','carpofori','cancro','cavità','neoplasia','ferita','stroncamento','cretto orizzontale','pizza','moncone','sbraciolatura','spaccatura','bucatura','cretto verticale','fessura','scosciatura','colatura','resinazione','bruciatura','colonizzazione da epifite','colonizzazione insetti','insetti lignivori','colonizzazione da insetti','colonizzazione da vegetali','nessuna anomalia'],'collLeg')}`,
+    `<div class="field" style="margin-top:7px"><label>Anomalie legno</label>${ms(['legno di reazione','legno di protezione','legno da ferita','carie','legno disfunzionale','carpofori','cancro','cavità','neoplasia','ferita','stroncamento','cretto orizzontale','pizza','moncone','sbraciolatura','spaccatura','bucatura','cretto verticale','fessura','scosciatura','colatura','resinazione','bruciatura','colonizzazione da epifite','colonizzazione insetti','insetti lignivori','colonizzazione da insetti','colonizzazione da vegetali','nessuna anomalia'],'collLeg')}</div>`,
     sev(), peric(), gjd(), 'Giudizio radici-colletto')}
 
   ${renderSezioneFusto()}
@@ -2583,7 +2579,7 @@ function renderScheda(){
     ms(['assente','normale','a fionda','a forchetta','a torrioni','affastellato'],'castForma'),
     ms(['inserzione stretta','corteccia inclusa','rigonfiamenti','cavità','carie','epifite','non rilevati'],'castDif') +
     `<div class="field" style="margin-top:7px"><label>Anomalie corteccia</label>${ms(['assenza','degradazione','colorazione anomala','sollevamento','arricciamento','piegatura','taglio','bruciatura','nessuna anomalia'],'castCort')}</div>` +
-    `<div class="field" style="margin-top:7px"><label>Anomalie legno</label>${ms(['legno di reazione','legno di protezione','legno da ferita','carie','legno disfunzionale','carpofori','cancro','cavità','neoplasia','ferita','stroncamento','cretto orizzontale','pizza','moncone','sbraciolatura','spaccatura','bucatura','cretto verticale','fessura','scosciatura','colatura','resinazione','bruciatura','colonizzazione da epifite','colonizzazione insetti','insetti lignivori','nessuna anomalia'],'castLeg')}`,
+    `<div class="field" style="margin-top:7px"><label>Anomalie legno</label>${ms(['legno di reazione','legno di protezione','legno da ferita','carie','legno disfunzionale','carpofori','cancro','cavità','neoplasia','ferita','stroncamento','cretto orizzontale','pizza','moncone','sbraciolatura','spaccatura','bucatura','cretto verticale','fessura','scosciatura','colatura','resinazione','bruciatura','colonizzazione da epifite','colonizzazione insetti','insetti lignivori','nessuna anomalia'],'castLeg')}</div>`,
     sev(), peric(), gjd(), 'Giudizio fusto-castello')}
 
   ${renderSezioneBranche()}
@@ -2846,7 +2842,7 @@ function renderSezioneAnat(nome,formaHTML,difettiHTML,sevHTML,pericHTML,gjdHTML,
     <div class="field" style="margin-top:7px"><label>Gravità</label>${sevHTML}</div>
     ${pericHTML?`<div class="field" style="margin-top:7px"><label>Pericolosità</label>${pericHTML}</div>`:''}
     ${gjdHTML&&gjdLabel?`<div class="field" style="margin-top:7px"><label>${gjdLabel}</label>${gjdHTML}</div>`:''}
-    <div class="field" style="margin-top:7px"><label>Note</label><textarea placeholder="Osservazioni su ${nome.toLowerCase()}..."></textarea></div>
+    <div class="field" style="margin-top:7px"><label>Note</label><textarea oninput="noteInput(this)" placeholder="Osservazioni su ${nome.toLowerCase()}..."></textarea></div>
   </div>`;
 }
 function renderSezioneFusto(){
@@ -2861,7 +2857,7 @@ function renderSezioneFusto(){
     <div class="field" style="margin-top:7px"><label>Anomalie legno</label>${ms(['legno di reazione','legno di protezione','legno da ferita','carie','legno disfunzionale','carpofori','cancro','cavità','neoplasia','ferita','stroncamento','cretto orizzontale','pizza','moncone','sbraciolatura','spaccatura','bucatura','cretto verticale','fessura','scosciatura','colatura','resinazione','bruciatura','colonizzazione da epifite','colonizzazione insetti','insetti lignivori','nessuna anomalia'],'fustoLeg')}</div>
     <div class="field" style="margin-top:7px"><label>Gravità</label>${sev()}</div>
     <div class="field" style="margin-top:7px"><label>Pericolosità</label>${peric()}</div>
-    <div class="field" style="margin-top:7px"><label>Note</label><textarea placeholder="Osservazioni sul fusto..."></textarea></div>
+    <div class="field" style="margin-top:7px"><label>Note</label><textarea oninput="noteInput(this)" placeholder="Osservazioni sul fusto..."></textarea></div>
   </div>`;
 }
 function renderSezioneBranche(){
@@ -2877,7 +2873,7 @@ function renderSezioneBranche(){
     <div class="field" style="margin-top:7px"><label>Anomalie legno rami</label>${ms(['legno di reazione','legno di protezione','legno da ferita','carie','legno disfunzionale','carpofori','cancro','cavità','neoplasia','ferita','stroncamento','cretto orizzontale','pizza','moncone','sbraciolatura','spaccatura','bucatura','cretto verticale','fessura','scosciatura','colatura','resinazione','bruciatura','colonizzazione da epifite','colonizzazione insetti','insetti lignivori','nessuna anomalia'],'ramiLeg')}</div>
     <div class="field" style="margin-top:7px"><label>Gravità</label>${sev()}</div>
     <div class="field" style="margin-top:7px"><label>Pericolosità</label>${peric()}</div>
-    <div class="field" style="margin-top:7px"><label>Note</label><textarea placeholder="Osservazioni su branche e rami..."></textarea></div>
+    <div class="field" style="margin-top:7px"><label>Note</label><textarea oninput="noteInput(this)" placeholder="Osservazioni su branche e rami..."></textarea></div>
   </div>`;
 }
 function renderSezioneChioma(){
@@ -2892,7 +2888,7 @@ function renderSezioneChioma(){
     <div class="field" style="margin-top:7px"><label>Gravità</label>${sev()}</div>
     <div class="field" style="margin-top:7px"><label>Pericolosità</label>${peric()}</div>
     <div class="field" style="margin-top:7px"><label>Giudizio branche-chioma</label>${gjd()}</div>
-    <div class="field" style="margin-top:7px"><label>Note</label><textarea placeholder="Osservazioni sulla chioma..."></textarea></div>
+    <div class="field" style="margin-top:7px"><label>Note</label><textarea oninput="noteInput(this)" placeholder="Osservazioni sulla chioma..."></textarea></div>
   </div>`;
 }
 
@@ -2971,8 +2967,56 @@ function setFCNum(n){
   updateRisk();
 }
 function setFC(btn){
-  /* Compatibilità retroattiva per bottoni .per del FC vecchio */
-  setFCNum(parseInt(btn.dataset?.fc||btn.textContent));
+  /* Compatibilità retroattiva: il numero viene da data-fc, oppure dalle cifre del testo */
+  const n=parseInt(btn.dataset?.fc) || parseInt((btn.textContent||'').replace(/\D/g,''));
+  if(n>=1 && n<=10) setFCNum(n);
+}
+/* Griglia del fattore di contatto per la scheda ordinaria: stessa della speditiva (valore minore e maggiore di ogni classe) */
+function fcGridOrd(){
+  const cur=parseInt(G.form.fattoreContattoNum)||0;
+  const cls=[
+    {label:'Trascurabile',desc:'Area raramente frequentata',ns:[1,2],bg:'#DCFCE7',tc:'#166534'},
+    {label:'Basso',desc:'Frequentazione occasionale',ns:[3,4],bg:'#D1FAE5',tc:'#14532D'},
+    {label:'Moderato',desc:'Parco / area pubblica',ns:[5,6],bg:'#FEF9C3',tc:'#713F12'},
+    {label:'Elevato',desc:'Alta frequentazione',ns:[7,8],bg:'#FFEDD5',tc:'#9A3412'},
+    {label:'Estremo',desc:'Continua / critica',ns:[9,10],bg:'#FEE2E2',tc:'#991B1B'}];
+  const names=['','TRASCURABILE','TRASCURABILE','BASSO','BASSO','MODERATO','MODERATO','ELEVATO','ELEVATO','ESTREMO','ESTREMO'];
+  const labels=['','raramente frequentata','raramente frequentata','frequentazione occasionale','frequentazione occasionale','parco / area pubblica','parco / area pubblica','alta frequentazione o beni di valore','alta frequentazione o beni di valore','frequentazione continua / percorso obbligato','frequentazione continua / beni critici'];
+  return `<div class="field full" style="grid-column:1/-1"><label>Fattore di contatto (FC)</label>
+    <div style="margin:6px 0 4px;padding:8px 10px;background:#f8f9fa;border-radius:8px;border:0.5px solid var(--border)">
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px">
+        ${cls.map(({label,desc,ns,bg,tc})=>`
+          <div style="display:flex;flex-direction:column;gap:3px">
+            <div style="font-size:9px;font-weight:600;color:var(--text-muted);text-align:center">${label}</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px">
+              ${ns.map(n=>{const on=cur===n; return `<button type="button" data-fc="${n}" style="padding:11px 0;border-radius:6px;border:2px solid ${on?tc:'transparent'};background:${on?tc:bg};color:${on?'#fff':tc};font-size:15px;font-weight:700;cursor:pointer;transition:all 0.15s" onclick="setFCNum(${n})">${n}</button>`;}).join('')}
+            </div>
+            <div style="font-size:8px;color:var(--text-muted);text-align:center;line-height:1.2">${desc}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+    <div id="fc-desc" style="margin-top:4px;font-size:11px;padding:6px 8px;border-radius:6px;background:#f0f7f0;color:var(--green-700);display:${cur?'block':'none'}">${cur?`<strong>FC ${cur} — ${names[cur]}</strong>: ${labels[cur]}`:''}</div>
+  </div>`;
+}
+/* Gruppi dell'indice di pericolosità (come nel foglio Excel: J27 radici-colletto, J37 fusto-castello, J47 branche-chioma) */
+const PER_GROUPS={rc:['Radici','Colletto'], fc:['Fusto','Castello'], bc:['Branche e rami','Chioma']};
+/* Rilievi salvati con versioni precedenti hanno solo il valore di gruppo: alla prima modifica lo copio su entrambe le sezioni */
+function perLegacyInit(sec){
+  const g=Object.keys(PER_GROUPS).find(k=>PER_GROUPS[k].includes(sec));
+  if(!g) return;
+  const v=G.form.vta||{};
+  if(PER_GROUPS[g].some(s=>parseInt(v['per_'+s+'_num'])>0)) return;      /* già per-sezione */
+  const n=parseInt(v['per_'+g+'_num'])||0;
+  if(!n) return;
+  const lab=['TRASCUR.','BASSO','MODERATO','ELEVATO','ESTREMO'][Math.ceil(n/2)-1];
+  PER_GROUPS[g].forEach(s=>{ autosave('per_'+s+'_num', n); autosave('per_'+s, lab); });
+}
+function perGroupSync(sec){
+  const g=Object.keys(PER_GROUPS).find(k=>PER_GROUPS[k].includes(sec));
+  if(!g) return;
+  const v=G.form.vta||{};
+  const m=Math.max(...PER_GROUPS[g].map(s=>parseInt(v['per_'+s+'_num'])||0));
+  if(m>0) autosave('per_'+g+'_num', m);
 }
 function setPer(btn){
   const pericEl = btn.closest('.peric');
@@ -3006,29 +3050,46 @@ function setPer(btn){
     updateRisk();
   } else {
     const sec = btn.closest('.card')?.querySelector('.sec')?.textContent?.trim()||'';
+    perLegacyInit(sec);
     autosave('per_'+sec, btn.textContent.split(' ')[0].trim());
     autosave('per_'+sec+'_num', num);
-    const secLow = sec.toLowerCase();
-    if(secLow.includes('radici')||secLow.includes('colletto'))      autosave('per_rc_num', num);
-    else if(secLow.includes('fusto')||secLow.includes('castello'))  autosave('per_fc_num', num);
-    else if(secLow.includes('branche')||secLow.includes('chioma'))  autosave('per_bc_num', num);
+    perGroupSync(sec);
     setTimeout(updateRisk, 50);
   }
 }
 
 
 /* ── AUTOSAVE — scrive immediatamente in G.trees e localStorage ── */
+let _autosaveCloudT=null;
 function autosave(key, value) {
-  if(!G.form._editingId) return;
+  /* G.form.vta si aggiorna SEMPRE: anche per un rilievo nuovo, non ancora salvato */
   if(!G.form.vta) G.form.vta = {};
   G.form.vta[key] = value;
-  const idx = G.trees.findIndex(x => x.id === G.form._editingId);
+  if(!G.form._editingId) return;
+  const id = G.form._editingId;
+  const idx = G.trees.findIndex(x => x.id === id);
   if(idx >= 0) {
     if(!G.trees[idx].vta) G.trees[idx].vta = {};
     G.trees[idx].vta[key] = value;
     lsSaveTrees();
-    if(window._fb) window._fb.saveTree(G.trees[idx]);
+    /* una sola scrittura su Firebase dopo una breve pausa (non una per ogni tocco) */
+    clearTimeout(_autosaveCloudT);
+    _autosaveCloudT = setTimeout(()=>{
+      const i = G.trees.findIndex(x => x.id === id);
+      if(i >= 0 && window._fb) window._fb.saveTree(G.trees[i]);
+    }, 2500);
   }
+}
+/* Note delle sezioni anatomiche (scheda ordinaria): salvate in vta['note_<Sezione>'] */
+let _noteT=null;
+function noteInput(ta){
+  const sec=(ta.closest('.card')?.querySelector('.sec')?.textContent||'').trim();
+  if(!sec) return;
+  const key='note_'+sec;
+  if(!G.form.vta) G.form.vta={};
+  G.form.vta[key]=ta.value;               /* subito: il salvataggio del rilievo la trova già qui */
+  clearTimeout(_noteT);
+  _noteT=setTimeout(()=>autosave(key, ta.value), 700);
 }
 /* lat/lng devono essere numeri: una stringa rompeva la schermata Mappa (toFixed) */
 function normalizeTreeCoords(){
@@ -3078,30 +3139,23 @@ function restoreVTAui(){
     if(btn) setSev(btn, lv.toLowerCase());
   });
 
-    /* ── 3. PERICOLOSITÀ SEZIONI — bottoni .per con valore numerico ── */
-  const perMap = [
-    { numKey: 'per_rc_num', secs: ['radici','colletto'] },
-    { numKey: 'per_fc_num', secs: ['fusto','castello'] },
-    { numKey: 'per_bc_num', secs: ['branche','chioma'] },
-  ];
-  perMap.forEach(({numKey, secs}) => {
-    const savedNum = vta[numKey] ? parseInt(vta[numKey]) : null;
-    if(!savedNum) return;
-    document.querySelectorAll('.card').forEach(card => {
-      const secName = (card.querySelector('.sec')?.textContent||'').trim().toLowerCase();
-      if(!secs.some(s => secName.includes(s))) return;
-      card.querySelectorAll('.per').forEach(b => {
-        const v1 = parseInt(b.dataset.v1);
-        const v2 = parseInt(b.dataset.v2);
-        const match = savedNum >= v1 && savedNum <= v2;
+    /* ── 3. PERICOLOSITÀ SEZIONI — ogni sezione con il proprio valore ── */
+  Object.keys(PER_GROUPS).forEach(g => {
+    const own = PER_GROUPS[g].map(sn => parseInt(vta['per_'+sn+'_num'])||0);
+    /* rilievi vecchi: solo il valore di gruppo, nessun valore per sezione */
+    const legacy = own.some(Boolean) ? 0 : (parseInt(vta['per_'+g+'_num'])||0);
+    PER_GROUPS[g].forEach((sn,i) => {
+      const num = own[i] || legacy;
+      if(!num) return;
+      const card = [...document.querySelectorAll('.card')].find(c => (c.querySelector('.sec')?.textContent||'').trim() === sn);
+      if(!card) return;
+      [...card.querySelectorAll('.per')].filter(b => b.closest('.card') === card).forEach(b => {
+        const v1 = parseInt(b.dataset.v1), v2 = parseInt(b.dataset.v2);
+        const match = num >= v1 && num <= v2;
         b.classList.toggle('on', match);
         b.style.fontWeight = match ? '700' : '';
         b.style.boxShadow  = match ? '0 0 0 2px currentColor' : '';
-        if(match) {
-          b.dataset.cur = savedNum;
-          const n = b.querySelector('.per-num');
-          if(n) n.textContent = savedNum;
-        }
+        if(match){ b.dataset.cur = num; const n = b.querySelector('.per-num'); if(n) n.textContent = num; }
       });
     });
   });
@@ -3135,6 +3189,13 @@ function restoreVTAui(){
     document.querySelectorAll('textarea').forEach(ta=>{
       if(taMap[key](ta)) ta.value = val;
     });
+  });
+
+  /* ── 5b. NOTE delle sezioni anatomiche ── */
+  document.querySelectorAll('textarea[oninput="noteInput(this)"]').forEach(ta=>{
+    const sn=(ta.closest('.card')?.querySelector('.sec')?.textContent||'').trim();
+    const v=vta['note_'+sn];
+    if(v!==undefined && ta.value!==v) ta.value=v;
   });
 
   /* ── 6. SELECT ── */
