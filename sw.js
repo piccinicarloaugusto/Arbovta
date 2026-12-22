@@ -1,5 +1,5 @@
-/* ArboRisk Service Worker v118 — Offline first */
-const CACHE = 'arborisk-v62';
+/* Arborisk Service Worker — Offline first */
+const CACHE = 'arborisk-v63';
 
 const PRECACHE = [
   '/',

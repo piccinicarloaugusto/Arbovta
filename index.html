@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-<!-- ArboRisk v1 - build 20260430 -->
+<!-- Arborisk v1 - build 20260430 -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="ArboRisk">
+<meta name="apple-mobile-web-app-title" content="Arborisk">
 <meta name="theme-color" content="#1a2e1a">
 <meta name="description" content="App professionale per rilievi VTA: riconoscimento specie AI, clinometro digitale, scheda fitosanitaria completa e georeferenziazione.">
 <meta name="mobile-web-app-capable" content="yes">
@@ -29,7 +29,7 @@
 <!-- Apple Splash Screens (iPad) -->
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
-<title>ArboRisk — Rilievi Fitosanitari</title>
+<title>Arborisk — Rilievi Fitosanitari</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap');
 
@@ -612,8 +612,8 @@ body{font-family:var(--font-sans);font-size:14px;color:var(--text-primary);displ
         <svg viewBox="0 0 24 24"><path d="M12 2C9 6 6 8 6 12h3l-2 4h4V22h2v-6h4l-2-4h3c0-4-3-6-6-10z"/></svg>
       </div>
       <div class="logo-text">
-        <div class="name">ArboRisk</div>
-        <div class="ver" id="app-ver">v62 · rilievi VTA</div>
+        <div class="name">Arborisk</div>
+        <div class="ver" id="app-ver">v63 · rilievi VTA</div>
       </div>
     </div>
     <div class="topbar-right">
@@ -891,7 +891,7 @@ async function loadFromFirebase() {
 
     render('lista');
     if (status) status.textContent = `✓ Recuperati ${G.trees.length} rilievi`;
-    console.log('ArboRisk FB: caricato', G.trees.length, 'piante');
+    console.log('Arborisk FB: caricato', G.trees.length, 'piante');
   } catch(e) {
     console.error('loadFromFirebase error:', e);
     if (status) status.textContent = '⚠ Errore: ' + e.message;
@@ -3625,7 +3625,7 @@ async function generatePDFSpeditivo(t, opts) {
   const checkY=(need=10)=>{if(y+need>pH-15){pdf.addPage();y=mT;drawHeader();}};
   const drawHeader=()=>{
     rect(0,0,pW,14,GREEN);
-    setFont(10,'bold',WHITE); text('ArboRisk — Rilievo Fitosanitario VTA Speditiva',mL,9);
+    setFont(10,'bold',WHITE); text('Arborisk — Rilievo Fitosanitario VTA Speditiva',mL,9);
     setFont(7,'normal',[180,220,180]); text(`Pianta #${t.id} · ${t.specie||'—'} · ${new Date().toLocaleDateString('it-IT')}`,pW-mR,9,{align:'right'});
     y=18;
   };
@@ -3788,7 +3788,7 @@ async function generatePDFSpeditivo(t, opts) {
   const nPages=pdf.getNumberOfPages();
   for(let i=1;i<=nPages;i++){pdf.setPage(i);setFont(7,'normal',GRAY);text(`Pagina ${i} di ${nPages}`,pW/2,pH-8,{align:'center'});}
 
-  pdf.save(`ArboRisk-${t.id}-speditiva-${(t.specie||'rilievo').replace(/\s/g,'_')}.pdf`);
+  pdf.save(`Arborisk-${t.id}-speditiva-${(t.specie||'rilievo').replace(/\s/g,'_')}.pdf`);
 }
 
 async function loadScript(src) {
@@ -3954,7 +3954,7 @@ async function exportMapImage(format){
     const mime=format==='jpg'?'image/jpeg':'image/png';
     const a=document.createElement('a');
     a.href=canvas.toDataURL(mime,0.92);
-    a.download=`ArboRisk-mappa-${new Date().toISOString().slice(0,10)}.${format}`;
+    a.download=`Arborisk-mappa-${new Date().toISOString().slice(0,10)}.${format}`;
     a.click();
     if(status) status.textContent=`✓ Esportato come ${format.toUpperCase()} (${trees.length} rilievi)`;
   }catch(e){ console.error(e); if(status) status.textContent='⚠ '+e.message; }
@@ -3973,7 +3973,7 @@ async function exportMapPDF(){
     const pageW=pdf.internal.pageSize.getWidth(), pageH=pdf.internal.pageSize.getHeight(), margin=10;
     const title=mapExportTitle(trees);
     pdf.setFontSize(13); pdf.setFont('helvetica','bold'); pdf.setTextColor(0,0,0);
-    pdf.text('ArboRisk — Mappa rilievi',margin,margin+6);
+    pdf.text('Arborisk — Mappa rilievi',margin,margin+6);
     pdf.setFontSize(9); pdf.setFont('helvetica','normal');
     pdf.text(title,pageW-margin,margin+6,{align:'right'});
     pdf.setFontSize(8);
@@ -4013,7 +4013,7 @@ async function exportMapPDF(){
     }
     const nPages=pdf.getNumberOfPages();
     for(let i=1;i<=nPages;i++){ pdf.setPage(i); pdf.setFontSize(7); pdf.setTextColor(120,120,120); pdf.text(`Pagina ${i} di ${nPages}`,pageW/2,pageH-5,{align:'center'}); }
-    pdf.save(`ArboRisk-mappa-${new Date().toISOString().slice(0,10)}.pdf`);
+    pdf.save(`Arborisk-mappa-${new Date().toISOString().slice(0,10)}.pdf`);
     if(status) status.textContent=`✓ PDF salvato (${trees.length} rilievi)`;
   }catch(e){ console.error(e); if(status) status.textContent='⚠ '+e.message; }
 }
@@ -4748,7 +4748,7 @@ function exportGeoJSON() {
   if (!georef.length) { showExportFeedback('Nessuna pianta georeferenziata da esportare.', false); return; }
   const geojson = {
     type: 'FeatureCollection',
-    name: 'ArboRisk_rilievi',
+    name: 'Arborisk_rilievi',
     crs: { type: 'name', properties: { name: 'urn:ogc:def:crs:OGC:1.3:CRS84' }},
     features: georef.map(t => ({
       type: 'Feature',
@@ -4772,8 +4772,8 @@ function exportKML() {
   const kml = `<?xml version="1.0" encoding="UTF-8"?>
 <kml xmlns="http://www.opengis.net/kml/2.2">
 <Document>
-  <name>ArboRisk — Rilievi fitosanitari</name>
-  <description>Esportato da ArboRisk v1.0</description>
+  <name>Arborisk — Rilievi fitosanitari</name>
+  <description>Esportato da Arborisk v1.0</description>
   ${['A','B','C','D'].map(c=>`<Style id="cpc${c}">
     <IconStyle><color>${cpcColors[c]}</color><scale>1.0</scale>
       <Icon><href>http://maps.google.com/mapfiles/kml/paddle/${c==='A'?'grn':'ylw'}-circle.png</href></Icon>
@@ -4936,7 +4936,7 @@ function renderExcelView(){
   const clientiOptions = G_projects.map(cl=>`<option value="${cl.nome}">${cl.nome}</option>`).join('');
   const progettiOptions = [...new Set(G_projects.flatMap(cl=>cl.progetti.map(p=>p.nome)))].map(n=>`<option value="${n}">${n}</option>`).join('');
   return `<div class="card">
-    <div class="sec">Export Excel — Rilievi ArboRisk</div>
+    <div class="sec">Export Excel — Rilievi Arborisk</div>
     <div style="font-size:11px;color:var(--text-muted);margin-bottom:10px">Seleziona i filtri poi scarica il file</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
       <div class="field"><label>Cliente</label>
@@ -4999,13 +4999,13 @@ function renderImpostazioniView(){
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
       <div style="font-size:36px">📲</div>
       <div>
-        <div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:3px">ArboRisk — App nativa</div>
+        <div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:3px">Arborisk — App nativa</div>
         <div style="font-size:11px;color:var(--text-muted);line-height:1.5">Accesso diretto dalla schermata home, funzionamento offline completo, nessuna barra del browser.</div>
       </div>
     </div>
     <button onclick="installPWA()" id="btn-install-pwa"
       style="width:100%;padding:11px;background:var(--green-600);color:#fff;border:none;border-radius:var(--r-md);font-size:14px;font-weight:600;cursor:pointer;font-family:var(--font-sans)">
-      📥 Installa ArboRisk
+      📥 Installa Arborisk
     </button>
     <div id="install-status" style="font-size:11px;color:var(--text-muted);margin-top:6px;text-align:center;min-height:16px"></div>
   </div>
@@ -5686,7 +5686,7 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', async () => {
     try {
       const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
-      console.log('[ArboRisk] Service Worker registrato:', reg.scope);
+      console.log('[Arborisk] Service Worker registrato:', reg.scope);
 
       /* Controlla aggiornamenti ogni 60 minuti */
       setInterval(() => reg.update(), 60 * 60 * 1000);
@@ -5701,7 +5701,7 @@ if ('serviceWorker' in navigator) {
         });
       });
     } catch (err) {
-      console.warn('[ArboRisk] SW non registrato:', err);
+      console.warn('[Arborisk] SW non registrato:', err);
     }
   });
 }
@@ -5719,7 +5719,7 @@ window.addEventListener('beforeinstallprompt', e => {
 window.addEventListener('appinstalled', () => {
   hideInstallBanner();
   deferredInstallPrompt = null;
-  console.log('[ArboRisk] App installata');
+  console.log('[Arborisk] App installata');
 });
 
 /* ── Banner installazione ── */
@@ -5741,7 +5741,7 @@ function showInstallBanner() {
       <svg width="20" height="20" viewBox="0 0 24 24" fill="#97C459"><path d="M12 2C9 6 6 8 6 12h3l-2 4h4V22h2v-6h4l-2-4h3c0-4-3-6-6-10z"/></svg>
     </div>
     <div style="flex:1;min-width:0">
-      <div style="font-size:13px;font-weight:500;color:#e8f0d8">Installa ArboRisk</div>
+      <div style="font-size:13px;font-weight:500;color:#e8f0d8">Installa Arborisk</div>
       <div style="font-size:11px;color:#639922;margin-top:1px">Accesso rapido, uso offline in campo</div>
     </div>
     <button onclick="installPWA()" style="font-size:12px;padding:7px 14px;border-radius:8px;border:none;background:#3B6D11;color:#e8f0d8;cursor:pointer;font-weight:500;white-space:nowrap">Installa</button>
@@ -5791,7 +5791,7 @@ function showUpdateBanner() {
     font-family:'DM Sans',sans-serif;max-width:480px;margin:0 auto;
   `;
   banner.innerHTML = `
-    <div style="flex:1;font-size:12px;color:#e8f0d8">Aggiornamento ArboRisk disponibile</div>
+    <div style="flex:1;font-size:12px;color:#e8f0d8">Aggiornamento Arborisk disponibile</div>
     <button onclick="applyUpdate()" style="font-size:11px;padding:5px 12px;border-radius:6px;border:none;background:#3B6D11;color:#e8f0d8;cursor:pointer">Aggiorna ora</button>
     <button onclick="this.parentElement.remove()" style="font-size:16px;background:none;border:none;color:#97C459;cursor:pointer">×</button>
   `;
@@ -6053,10 +6053,10 @@ async function downloadFullBackup(){
   try{
     ldbMsg('Preparazione backup...',true);
     for(const t of G.trees) if(t.photos && t.photos.length && !hasPhotoData(t.photos)) await ensureTreePhotos(t);
-    const data={app:'ArboRisk',version:1,exported:new Date().toISOString(),trees:G.trees,projects:G_projects};
+    const data={app:'Arborisk',version:1,exported:new Date().toISOString(),trees:G.trees,projects:G_projects};
     const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
     const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
-    a.download='ArboRisk-backup-'+new Date().toISOString().slice(0,10)+'.json';
+    a.download='Arborisk-backup-'+new Date().toISOString().slice(0,10)+'.json';
     document.body.appendChild(a); a.click(); a.remove();
     ldbMsg(`✓ Backup scaricato (${G.trees.length} rilievi con foto).`, true);
   }catch(e){ ldbMsg('Errore: '+e.message,false); }
@@ -6483,7 +6483,7 @@ async function generatePDFSelected(){
         pdf.text(`Pagina ${k} di ${n}`, 105, 289, {align:'center'});
       }
       const suffix = parts>1 ? `-parte${p+1}di${parts}` : '';
-      pdf.save(`ArboRisk-${base}-${slice.length}rilievi-${stamp}${suffix}.pdf`);
+      pdf.save(`Arborisk-${base}-${slice.length}rilievi-${stamp}${suffix}.pdf`);
       if(p<parts-1) await new Promise(r=>setTimeout(r,800));
     }
   } catch(e){
@@ -6562,7 +6562,7 @@ async function generatePDFSingle(t, opts) {
   function drawHeader() {
     rect(0, 0, pW, 14, GREEN);
     setFont(10, 'bold', WHITE);
-    text('ArboRisk — Rilievo Fitosanitario', mL, 9);
+    text('Arborisk — Rilievo Fitosanitario', mL, 9);
     setFont(7, 'normal', [180,220,180]);
     text(`Pianta #${t.id} · ${t.specie||'—'} · ${new Date().toLocaleDateString('it-IT')}`, pW-mR, 9, {align:'right'});
     y = 18;
@@ -6883,7 +6883,7 @@ async function generatePDFSingle(t, opts) {
     text(`Pagina ${i} di ${nPages}`, pW/2, pH-8, {align:'center'});
   }
 
-  pdf.save(`ArboRisk-${t.id}-${(t.specie||'rilievo').replace(/\s/g,'_')}.pdf`);
+  pdf.save(`Arborisk-${t.id}-${(t.specie||'rilievo').replace(/\s/g,'_')}.pdf`);
 }
 
 function resetArchivio() {
@@ -6929,7 +6929,7 @@ window.addEventListener('online', () => {
       G.trees.forEach(t => window._fb.saveTree(t));
       const dot = document.getElementById('fb-dot');
       if (dot) { dot.title = `Sincronizzato: ${G.trees.length} rilievi`; }
-      console.log('[ArboRisk] Sync automatica:', G.trees.length, 'rilievi');
+      console.log('[Arborisk] Sync automatica:', G.trees.length, 'rilievi');
     }
   }, 2000);
 });
@@ -6938,7 +6938,7 @@ window.addEventListener('online', () => {
 setTimeout(() => {
   if (window._fb && navigator.onLine && G.trees.length > 0) {
     G.trees.forEach(t => window._fb.saveTree(t));
-    console.log('[ArboRisk] Backup avvio:', G.trees.length, 'rilievi su Firebase');
+    console.log('[Arborisk] Backup avvio:', G.trees.length, 'rilievi su Firebase');
   }
 }, 5000);
 
@@ -7253,7 +7253,7 @@ async function exportExcel(){
   const cpcCount = {};
   rows.forEach(t=>{ const c=t.cpc||'A'; cpcCount[c]=(cpcCount[c]||0)+1; });
   const summary = [
-    ['RIEPILOGO STATISTICO ArboRisk'],
+    ['RIEPILOGO STATISTICO Arborisk'],
     [''],
     ['Totale rilievi', rows.length],
     ['Data export', new Date().toLocaleDateString('it-IT')],
@@ -7273,7 +7273,7 @@ async function exportExcel(){
   XLSX.utils.book_append_sheet(wb, ws2, 'Riepilogo');
 
   /* Scarica */
-  const filename = `ArboRisk_export_${new Date().toISOString().split('T')[0]}.xlsx`;
+  const filename = `Arborisk_export_${new Date().toISOString().split('T')[0]}.xlsx`;
   XLSX.writeFile(wb, filename);
 }
 
